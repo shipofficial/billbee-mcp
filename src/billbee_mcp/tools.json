@@ -1571,10 +1571,10 @@
   }
  ],
  "source": {
-  "source": "https://app.billbee.io/swagger/docs/v1",
-  "raw_sha256": "ffab87c1d2faedb73214ee7b59884f931dc2a03551287f38feea1027e75d338a",
+  "source": "demos/billbee/spec/billbee_live_swagger_2026-12-11.json",
+  "raw_sha256": "c81910c63bd56978a5484aa2f475684f48723068cc43b88a03110e8f0162c9ac",
   "canonical_sha256": "8dbfe5092b6568a3f01d0367943959a60df102e2b89423a9529b43d5f99f9db8",
-  "bytes": 281372,
+  "bytes": 270626,
   "original_format": "swagger-2.0",
   "operation_count": 88,
   "spec_title": "Billbee API",

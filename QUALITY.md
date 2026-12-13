@@ -1,6 +1,6 @@
 # Quality Scorecard: Billbee MCP Server
 
-Generated 2026-12-13 21:45 IST by mcp-harness against a local mock API built from the vendor's OpenAPI spec (no vendor keys used).
+Generated 2026-12-14 00:24 IST by mcp-harness against a local mock API built from the vendor's OpenAPI spec (no vendor keys used).
 
 **Readiness: 100.0/100**  |  Tests: **98/98 passed**  |  Tools: **21** ({'read': 15, 'write': 4, 'destructive': 2})  |  Annotation coverage: **100.0%**
 

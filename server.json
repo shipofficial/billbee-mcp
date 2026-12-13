@@ -1,87 +1,36 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.shipofficial/billbee-mcp",
+  "name": "dev.shipofficial/billbee",
   "title": "Billbee",
-  "description": "Curated Billbee API tools for AI agents",
+  "description": "Curated Billbee API tools for AI agents (unofficial, read-only by default)",
   "version": "0.2.0",
+  "websiteUrl": "https://shipofficial.dev",
   "repository": {
     "url": "https://github.com/shipofficial/billbee-mcp",
     "source": "github"
   },
-  "packages": [
+  "remotes": [
     {
-      "registryType": "pypi",
-      "identifier": "billbee-mcp",
-      "version": "0.2.0",
-      "transport": {
-        "type": "stdio"
-      },
-      "environmentVariables": [
+      "type": "streamable-http",
+      "url": "https://mcp.shipofficial.dev/billbee/mcp",
+      "headers": [
         {
-          "name": "BILLBEE_USERNAME",
-          "description": "basic credential",
+          "name": "X-Upstream-Billbee-Username",
+          "description": "Your Billbee GmbH username (basic auth). Forwarded to the vendor per request; never stored or logged.",
           "isRequired": true,
           "isSecret": true
         },
         {
-          "name": "BILLBEE_API_PASSWORD",
-          "description": "basic credential",
+          "name": "X-Upstream-Billbee-Api-Password",
+          "description": "Your Billbee GmbH api password (basic auth). Forwarded to the vendor per request; never stored or logged.",
           "isRequired": true,
           "isSecret": true
         },
         {
-          "name": "BILLBEE_API_KEY",
-          "description": "apiKey credential",
+          "name": "X-Upstream-Billbee-Api-Key",
+          "description": "Your Billbee GmbH api key (apiKey auth). Forwarded to the vendor per request; never stored or logged.",
           "isRequired": true,
           "isSecret": true
-        },
-        {
-          "name": "BILLBEE_BASE_URL",
-          "description": "Override API base URL (default https://app.billbee.io)",
-          "isRequired": false,
-          "isSecret": false
-        },
-        {
-          "name": "BILLBEE_ENABLE_WRITES",
-          "description": "1 = expose write tools (default 0: read-only)",
-          "isRequired": false,
-          "isSecret": false
-        },
-        {
-          "name": "BILLBEE_ENABLE_DESTRUCTIVE",
-          "description": "1 = also expose destructive tools (requires ENABLE_WRITES=1)",
-          "isRequired": false,
-          "isSecret": false
-        },
-        {
-          "name": "BILLBEE_TIMEOUT_S",
-          "description": "Upstream request timeout seconds (default 30)",
-          "isRequired": false,
-          "isSecret": false
-        },
-        {
-          "name": "BILLBEE_MAX_RETRIES",
-          "description": "Retries on 429/5xx with exponential backoff (default 3)",
-          "isRequired": false,
-          "isSecret": false
-        },
-        {
-          "name": "BILLBEE_RATE_LIMIT_RPS",
-          "description": "Client-side rate limit (default 2)",
-          "isRequired": false,
-          "isSecret": false
-        },
-        {
-          "name": "BILLBEE_HTTP_BEARER_TOKEN",
-          "description": "HTTP mode: require this bearer token from MCP clients",
-          "isRequired": false,
-          "isSecret": true
-        },
-        {
-          "name": "BILLBEE_CREDENTIAL_PASSTHROUGH",
-          "description": "HTTP mode: 1 = read upstream creds per request from X-Upstream-<ENV-NAME> headers",
-          "isRequired": false,
-          "isSecret": false
         }
       ]
     }

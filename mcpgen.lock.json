@@ -1,10 +1,10 @@
 {
  "generator": "mcpgen 0.1.0",
  "spec": {
-  "source": "https://app.billbee.io/swagger/docs/v1",
-  "raw_sha256": "ffab87c1d2faedb73214ee7b59884f931dc2a03551287f38feea1027e75d338a",
+  "source": "demos/billbee/spec/billbee_live_swagger_2026-12-11.json",
+  "raw_sha256": "c81910c63bd56978a5484aa2f475684f48723068cc43b88a03110e8f0162c9ac",
   "canonical_sha256": "8dbfe5092b6568a3f01d0367943959a60df102e2b89423a9529b43d5f99f9db8",
-  "bytes": 281372,
+  "bytes": 270626,
   "original_format": "swagger-2.0",
   "operation_count": 88,
   "spec_title": "Billbee API",
@@ -17,6 +17,6 @@
    "capped_enums": 0
   }
  },
- "curation_sha256": "46222ce284d1419d813010cc36a6c814d7298e82254c3ca955c706529932b798",
+ "curation_sha256": "fd8aa97f22b792d3b2c350e696455f2d4847fe2ef1831cc954f34772df5ef10a",
  "manifest_sha256": "2bb5b06557ae3736232bd830e30f1a54f99b6ef53a63f3a7c03224f621d19a4e"
 }
