@@ -1,0 +1,1590 @@
+{
+ "server": {
+  "name": "billbee-mcp",
+  "display_name": "Billbee",
+  "version": "0.2.0",
+  "vendor": "Billbee GmbH",
+  "env_prefix": "BILLBEE",
+  "base_url": "https://app.billbee.io",
+  "instructions": "Billbee is a multichannel e-commerce back office (orders, products, stock, customers, shipments). Ids are Billbee internal numeric ids unless a tool says otherwise. Use billbee_list_order_states to translate numeric order states. List tools are paginated with page (1-based) and page_size (max 250).",
+  "rate_limit_rps": 2,
+  "timeout_s": 30
+ },
+ "auth": [
+  {
+   "type": "basic",
+   "username_env": "BILLBEE_USERNAME",
+   "password_env": "BILLBEE_API_PASSWORD"
+  },
+  {
+   "type": "apiKey",
+   "in": "header",
+   "name": "X-Billbee-Api-Key",
+   "env": "BILLBEE_API_KEY"
+  }
+ ],
+ "tools": [
+  {
+   "name": "billbee_list_orders",
+   "title": "List orders",
+   "description": "List orders. Filter by order date range, modification date, shop, order state ids or tags. Use when: browsing or reporting on orders; use billbee_get_order for one order's full detail.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "min_order_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Specifies the oldest order date to include in the response"
+     },
+     "max_order_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Specifies the newest order date to include in the response"
+     },
+     "page": {
+      "type": "integer",
+      "default": 1,
+      "description": "Specifies the page to request"
+     },
+     "page_size": {
+      "type": "integer",
+      "default": 50,
+      "description": "Specifies the pagesize. Defaults to 50, max value is 250"
+     },
+     "shop_id": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      },
+      "description": "Specifies a list of shop ids for which invoices should be included"
+     },
+     "order_state_id": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      },
+      "description": "Specifies a list of state ids to include in the response"
+     },
+     "tag": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Specifies a list of tags the order must have attached to be included in the response"
+     },
+     "modified_at_min": {
+      "type": "string",
+      "format": "date-time",
+      "description": "If given, the last modification has to be newer than the given date"
+     },
+     "modified_at_max": {
+      "type": "string",
+      "format": "date-time",
+      "description": "If given, the last modification has to be older or equal than the given date."
+     },
+     "exclude_tags": {
+      "type": "boolean",
+      "default": false,
+      "description": "If true the list of tags passed to the call are used to filter orders to not include these tags"
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/api/v1/orders",
+    "params": [
+     {
+      "arg": "min_order_date",
+      "in": "query",
+      "name": "minOrderDate",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "max_order_date",
+      "in": "query",
+      "name": "maxOrderDate",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "page",
+      "in": "query",
+      "name": "page",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "page_size",
+      "in": "query",
+      "name": "pageSize",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "shop_id",
+      "in": "query",
+      "name": "shopId",
+      "style": "form",
+      "explode": true
+     },
+     {
+      "arg": "order_state_id",
+      "in": "query",
+      "name": "orderStateId",
+      "style": "form",
+      "explode": true
+     },
+     {
+      "arg": "tag",
+      "in": "query",
+      "name": "tag",
+      "style": "form",
+      "explode": true
+     },
+     {
+      "arg": "modified_at_min",
+      "in": "query",
+      "name": "modifiedAtMin",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "modified_at_max",
+      "in": "query",
+      "name": "modifiedAtMax",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "exclude_tags",
+      "in": "query",
+      "name": "excludeTags",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "OrderApi_GetList"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "billbee_get_order",
+   "title": "Get order",
+   "description": "Get one order by its Billbee internal id, including items, buyer, addresses, payment and shipping info.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "description": "The internal billbee id of the order"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/api/v1/orders/{id}",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "OrderApi_Get"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "billbee_find_order_by_external_ref",
+   "title": "Find order by external ref",
+   "description": "Find one order by its external order number (the marketplace or shop order number a customer sees).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "ext_ref": {
+      "type": "string",
+      "description": "The extern order number of the order"
+     }
+    },
+    "required": [
+     "ext_ref"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/api/v1/orders/findbyextref/{extRef}",
+    "params": [
+     {
+      "arg": "ext_ref",
+      "in": "path",
+      "name": "extRef",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "OrderApi_GetByExtRef"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "billbee_list_invoices",
+   "title": "List invoices",
+   "description": "List invoices with optional invoice-date, pay-date, shop, state and tag filters.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "min_invoice_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Specifies the oldest invoice date to include"
+     },
+     "max_invoice_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Specifies the newest invoice date to include"
+     },
+     "page": {
+      "type": "integer",
+      "default": 1,
+      "description": "Specifies the page to request"
+     },
+     "page_size": {
+      "type": "integer",
+      "default": 50,
+      "description": "Specifies the pagesize. Defaults to 50, max value is 250"
+     },
+     "shop_id": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      },
+      "description": "Specifies a list of shop ids for which invoices should be included"
+     },
+     "order_state_id": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      },
+      "description": "Specifies a list of state ids to include in the response"
+     },
+     "tag": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "min_pay_date": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "max_pay_date": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "include_positions": {
+      "type": "boolean",
+      "default": false
+     },
+     "exclude_tags": {
+      "type": "boolean",
+      "default": false,
+      "description": "If true the list of tags passed to the call are used to filter orders to not include these tags"
+     },
+     "exclude_archived_orders": {
+      "type": "boolean",
+      "default": false,
+      "description": "If true, archived/anonymized orders are excluded from the response. Defaults to false for backward compatibility."
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/api/v1/orders/invoices",
+    "params": [
+     {
+      "arg": "min_invoice_date",
+      "in": "query",
+      "name": "minInvoiceDate",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "max_invoice_date",
+      "in": "query",
+      "name": "maxInvoiceDate",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "page",
+      "in": "query",
+      "name": "page",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "page_size",
+      "in": "query",
+      "name": "pageSize",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "shop_id",
+      "in": "query",
+      "name": "shopId",
+      "style": "form",
+      "explode": true
+     },
+     {
+      "arg": "order_state_id",
+      "in": "query",
+      "name": "orderStateId",
+      "style": "form",
+      "explode": true
+     },
+     {
+      "arg": "tag",
+      "in": "query",
+      "name": "tag",
+      "style": "form",
+      "explode": true
+     },
+     {
+      "arg": "min_pay_date",
+      "in": "query",
+      "name": "minPayDate",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "max_pay_date",
+      "in": "query",
+      "name": "maxPayDate",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "include_positions",
+      "in": "query",
+      "name": "includePositions",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "exclude_tags",
+      "in": "query",
+      "name": "excludeTags",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "exclude_archived_orders",
+      "in": "query",
+      "name": "excludeArchivedOrders",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "OrderApi_GetInvoiceList"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "billbee_search",
+   "title": "Search",
+   "description": "Full-text search across products, customers and orders. Type is a list of entity types (product, order, customer). Use when: the user gives a name, email, SKU or order number and you need the matching Billbee id.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "type": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "term": {
+      "type": "string"
+     },
+     "search_mode": {
+      "type": "integer",
+      "enum": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "POST",
+    "path": "/api/v1/search",
+    "params": [],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "type",
+       "name": "Type"
+      },
+      {
+       "arg": "term",
+       "name": "Term"
+      },
+      {
+       "arg": "search_mode",
+       "name": "SearchMode"
+      }
+     ]
+    },
+    "operationId": "Search_Search"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "billbee_list_products",
+   "title": "List products",
+   "description": "List products (articles) with pagination; optionally only those created after a date.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "default": 1,
+      "description": "The current page to request starting with 1"
+     },
+     "page_size": {
+      "type": "integer",
+      "default": 50,
+      "description": "The pagesize for the result list. Values between 1 and 250 are allowed"
+     },
+     "min_created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Optional the oldest create date of the articles to be returned"
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/api/v1/products",
+    "params": [
+     {
+      "arg": "page",
+      "in": "query",
+      "name": "page",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "page_size",
+      "in": "query",
+      "name": "pageSize",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "min_created_at",
+      "in": "query",
+      "name": "minCreatedAt",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "Article_GetList"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "billbee_get_product",
+   "title": "Get product",
+   "description": "Get one product by Billbee id, SKU or EAN (set lookup_by accordingly), including stock and prices.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "The id or the sku of the article to query"
+     },
+     "lookup_by": {
+      "type": "string",
+      "default": "id",
+      "description": "Either the value id, ean or the value sku to specify the meaning of the id parameter."
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/api/v1/products/{id}",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "lookup_by",
+      "in": "query",
+      "name": "lookupBy",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "Article_GetArticle"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "billbee_list_customers",
+   "title": "List customers",
+   "description": "List customers (name, email, number, addresses summary) page by page.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "default": 1,
+      "description": "The current page to request starting with 1"
+     },
+     "page_size": {
+      "type": "integer",
+      "default": 50,
+      "description": "The pagesize for the result list. Values between 1 and 250 are allowed"
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/api/v1/customers",
+    "params": [
+     {
+      "arg": "page",
+      "in": "query",
+      "name": "page",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "page_size",
+      "in": "query",
+      "name": "pageSize",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "Customer_GetAll"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "billbee_get_customer",
+   "title": "Get customer",
+   "description": "Get one customer by Billbee customer id, including contact details and metadata.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "description": "The id of the customer to query"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/api/v1/customers/{id}",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "Customer_GetOne"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "billbee_list_customer_orders",
+   "title": "List customer orders",
+   "description": "List the orders placed by one customer (by Billbee customer id), paginated.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "description": "The id of the customer"
+     },
+     "page": {
+      "type": "integer",
+      "default": 1,
+      "description": "The current page to request starting with 1"
+     },
+     "page_size": {
+      "type": "integer",
+      "default": 50,
+      "description": "The pagesize for the result list. Values between 1 and 250 are allowed"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/api/v1/customers/{id}/orders",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "page",
+      "in": "query",
+      "name": "page",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "page_size",
+      "in": "query",
+      "name": "pageSize",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "Customer_GetCustomerOrders"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "billbee_list_shipments",
+   "title": "List shipments",
+   "description": "List shipments, filtered by creation date range, order id or shipping provider.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "default": 1,
+      "description": "Specifies the page to request."
+     },
+     "page_size": {
+      "type": "integer",
+      "default": 50,
+      "description": "Specifies the pagesize. Defaults to 50, max value is 250"
+     },
+     "created_at_min": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Specifies the oldest shipment date to include in the response"
+     },
+     "created_at_max": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Specifies the newest shipment date to include in the response"
+     },
+     "order_id": {
+      "type": "integer",
+      "description": "Get shipments for this order only."
+     },
+     "minimum_shipment_id": {
+      "type": "integer",
+      "description": "Get Shipments with a shipment greater or equal than this id. New shipments have a greater id than older shipments."
+     },
+     "shipping_provider_id": {
+      "type": "integer",
+      "description": "Get Shippings for the specified shipping provider only. <seealso cref=\"M:Rechnungsdruck.WebApp.Controllers.Api.ShipmentController.GetShippi…"
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/api/v1/shipment/shipments",
+    "params": [
+     {
+      "arg": "page",
+      "in": "query",
+      "name": "page",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "page_size",
+      "in": "query",
+      "name": "pageSize",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "created_at_min",
+      "in": "query",
+      "name": "createdAtMin",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "created_at_max",
+      "in": "query",
+      "name": "createdAtMax",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "order_id",
+      "in": "query",
+      "name": "orderId",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "minimum_shipment_id",
+      "in": "query",
+      "name": "minimumShipmentId",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "shipping_provider_id",
+      "in": "query",
+      "name": "shippingProviderId",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "Shipment_GetList"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "billbee_list_shipping_providers",
+   "title": "List shipping providers",
+   "description": "List the shipping providers and their products configured in this Billbee account.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/api/v1/shipment/shippingproviders",
+    "params": [],
+    "body": null,
+    "operationId": "Shipment_GetShippingproviders"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "billbee_list_order_states",
+   "title": "List order states",
+   "description": "List all order states (numeric id to name). Use to interpret or filter order state ids.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/api/v1/enums/orderstates",
+    "params": [],
+    "body": null,
+    "operationId": "EnumApi_GetOrderStates"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "billbee_list_events",
+   "title": "List events",
+   "description": "List account events (order state changes, imports, etc.), optionally filtered by date, type or order.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "min_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Specifies the oldest date to include in the response"
+     },
+     "max_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Specifies the newest date to include in the response"
+     },
+     "page": {
+      "type": "integer",
+      "default": 1,
+      "description": "Specifies the page to request"
+     },
+     "page_size": {
+      "type": "integer",
+      "default": 50,
+      "description": "Specifies the pagesize. Defaults to 50, max value is 250"
+     },
+     "type_id": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      },
+      "description": "Filter for specific event types"
+     },
+     "order_id": {
+      "type": "integer",
+      "description": "Filter for specific order id"
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/api/v1/events",
+    "params": [
+     {
+      "arg": "min_date",
+      "in": "query",
+      "name": "minDate",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "max_date",
+      "in": "query",
+      "name": "maxDate",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "page",
+      "in": "query",
+      "name": "page",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "page_size",
+      "in": "query",
+      "name": "pageSize",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "type_id",
+      "in": "query",
+      "name": "typeId",
+      "style": "form",
+      "explode": true
+     },
+     {
+      "arg": "order_id",
+      "in": "query",
+      "name": "orderId",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "EventApi_GetList"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "billbee_list_webhooks",
+   "title": "List webhooks",
+   "description": "List the webhooks registered for this Billbee account.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/api/v1/webhooks",
+    "params": [],
+    "body": null,
+    "operationId": "WebHookManagement_Get"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "billbee_update_order_state",
+   "title": "Update order state",
+   "description": "Change the main state of one order (for example to shipped or paid). Get valid ids from billbee_list_order_states. Writes data; confirm intent with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "description": "The internal id of the order"
+     },
+     "new_state_id": {
+      "type": "integer",
+      "enum": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17
+      ],
+      "description": "The new state to set"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "write",
+   "http": {
+    "method": "PUT",
+    "path": "/api/v1/orders/{id}/orderstate",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "new_state_id",
+       "name": "NewStateId"
+      }
+     ]
+    },
+    "operationId": "OrderApi_UpdateState"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "billbee_add_order_tags",
+   "title": "Add order tags",
+   "description": "Attach one or more tags to an order without removing existing tags. Writes data; confirm intent with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "description": "The internal id of the order"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "tier": "write",
+   "http": {
+    "method": "POST",
+    "path": "/api/v1/orders/{id}/tags",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "tags",
+       "name": "Tags"
+      }
+     ]
+    },
+    "operationId": "OrderApi_TagsCreate"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "billbee_add_order_shipment",
+   "title": "Add order shipment",
+   "description": "Record a shipment (tracking number, provider, carrier) on an existing order. Writes data; confirm intent with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "description": "The internal billbee id of the order"
+     },
+     "shipping_id": {
+      "type": "string",
+      "description": "The id of the shipment (Sendungsnummer/trackingid)"
+     },
+     "order_id": {
+      "type": "string",
+      "description": "Optional a differing order number of the shipment if available"
+     },
+     "comment": {
+      "type": "string",
+      "description": "Optional a text stored with the shipment"
+     },
+     "shipping_provider_id": {
+      "type": "integer",
+      "description": "Optional the id of a shipping provider existing in the billbee account that should be assigned to the shipment"
+     },
+     "shipping_provider_product_id": {
+      "type": "integer",
+      "description": "Optional the id of a shipping provider product that should be assigend to the shipment"
+     },
+     "carrier_id": {
+      "type": "integer",
+      "description": "Optional the id of a shipping carrier that should be assigend to the shipment Will override the carrier from the shipment product. Please u…"
+     },
+     "shipment_type": {
+      "type": "integer",
+      "description": "0 if Shipment, 1 if Retoure {Billbee.Integration.Channel.Model.Enums.ShipmentTypeEnum}"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "tier": "write",
+   "http": {
+    "method": "POST",
+    "path": "/api/v1/orders/{id}/shipment",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "shipping_id",
+       "name": "ShippingId"
+      },
+      {
+       "arg": "order_id",
+       "name": "OrderId"
+      },
+      {
+       "arg": "comment",
+       "name": "Comment"
+      },
+      {
+       "arg": "shipping_provider_id",
+       "name": "ShippingProviderId"
+      },
+      {
+       "arg": "shipping_provider_product_id",
+       "name": "ShippingProviderProductId"
+      },
+      {
+       "arg": "carrier_id",
+       "name": "CarrierId"
+      },
+      {
+       "arg": "shipment_type",
+       "name": "ShipmentType"
+      }
+     ]
+    },
+    "operationId": "OrderApi_AddShipment"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "billbee_create_webhook",
+   "title": "Create webhook",
+   "description": "Register a webhook URL that Billbee calls on account events. Use billbee_list_webhooks first to avoid duplicates. Writes data; confirm intent with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "secret": {
+      "type": "string"
+     },
+     "filters": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "headers": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "web_hook_uri": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "is_paused": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "secret",
+     "web_hook_uri"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "tier": "write",
+   "http": {
+    "method": "POST",
+    "path": "/api/v1/webhooks",
+    "params": [],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "secret",
+       "name": "Secret"
+      },
+      {
+       "arg": "filters",
+       "name": "Filters"
+      },
+      {
+       "arg": "headers",
+       "name": "Headers"
+      },
+      {
+       "arg": "web_hook_uri",
+       "name": "WebHookUri"
+      },
+      {
+       "arg": "description",
+       "name": "Description"
+      },
+      {
+       "arg": "is_paused",
+       "name": "IsPaused"
+      }
+     ]
+    },
+    "operationId": "WebHookManagement_Post"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "billbee_update_product_stock",
+   "title": "Update product stock",
+   "description": "Set or adjust the stock quantity of one product (by SKU or Billbee id) in a stock location. Overwrites the current quantity. DESTRUCTIVE: changes or deletes existing data; confirm with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "billbee_id": {
+      "type": "integer",
+      "description": "Optional the ID of the Billbee product to update"
+     },
+     "sku": {
+      "type": "string",
+      "description": "The SKU of the product to update"
+     },
+     "stock_id": {
+      "type": "integer",
+      "description": "Optional the stock id if the feature multi stock is activated"
+     },
+     "reason": {
+      "type": "string",
+      "description": "Optional a reason text for the stock update"
+     },
+     "old_quantity": {
+      "type": "number",
+      "description": "This parameter is currently ignored"
+     },
+     "new_quantity": {
+      "type": "number",
+      "description": "The new absolute stock quantity for the product you want to set"
+     },
+     "delta_quantity": {
+      "type": "number",
+      "description": "This parameter is currently ignored"
+     },
+     "force_send_stock_to_shops": {
+      "type": "boolean",
+      "description": "If true, every sent stockchange is stored and transmitted to the connected shop, even if the value has not changed"
+     },
+     "autosubtract_reserved_amount": {
+      "type": "boolean",
+      "description": "Automatically reduce the NewQuantity by the currently not fulfilled amount"
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "tier": "destructive",
+   "http": {
+    "method": "POST",
+    "path": "/api/v1/products/updatestock",
+    "params": [],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "billbee_id",
+       "name": "BillbeeId"
+      },
+      {
+       "arg": "sku",
+       "name": "Sku"
+      },
+      {
+       "arg": "stock_id",
+       "name": "StockId"
+      },
+      {
+       "arg": "reason",
+       "name": "Reason"
+      },
+      {
+       "arg": "old_quantity",
+       "name": "OldQuantity"
+      },
+      {
+       "arg": "new_quantity",
+       "name": "NewQuantity"
+      },
+      {
+       "arg": "delta_quantity",
+       "name": "DeltaQuantity"
+      },
+      {
+       "arg": "force_send_stock_to_shops",
+       "name": "ForceSendStockToShops"
+      },
+      {
+       "arg": "autosubtract_reserved_amount",
+       "name": "AutosubtractReservedAmount"
+      }
+     ]
+    },
+    "operationId": "Article_UpdateStock"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "billbee_delete_webhook",
+   "title": "Delete webhook",
+   "description": "Permanently delete one webhook registration by id. DESTRUCTIVE: changes or deletes existing data; confirm with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "The WebHook ID."
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "destructive",
+   "http": {
+    "method": "DELETE",
+    "path": "/api/v1/webhooks/{id}",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "WebHookManagement_Delete"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  }
+ ],
+ "source": {
+  "source": "https://app.billbee.io/swagger/docs/v1",
+  "raw_sha256": "ffab87c1d2faedb73214ee7b59884f931dc2a03551287f38feea1027e75d338a",
+  "canonical_sha256": "8dbfe5092b6568a3f01d0367943959a60df102e2b89423a9529b43d5f99f9db8",
+  "bytes": 281372,
+  "original_format": "swagger-2.0",
+  "operation_count": 88,
+  "spec_title": "Billbee API",
+  "spec_version": "V1",
+  "total_operations": 88,
+  "selected_operations": 21,
+  "compaction": {
+   "collapsed_objects": 0,
+   "dropped_props": 2,
+   "capped_enums": 0
+  }
+ }
+}
